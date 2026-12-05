@@ -1,7 +1,15 @@
 {
- "ver": "5.0.0-alpha35",
- "fecha": "16 nov 2026",
+ "ver": "5.0.0-alpha36",
+ "fecha": "5 dic 2026",
  "novedades": [
+  {
+   "ver": "5.0.0-alpha36",
+   "fecha": "5 dic 2026",
+   "cambios": [
+    "Premium: el botón «Quiero Premium · escribir a Odlare» ahora abre el formulario de odlare.uk y funciona en cualquier aparato, también si no tienes app de correo",
+    "Debajo del botón ves el correo info@odlare.uk con un botón «Copiar», por si prefieres escribir desde tu Gmail"
+   ]
+  },
   {
    "ver": "5.0.0-alpha35",
    "fecha": "16 nov 2026",

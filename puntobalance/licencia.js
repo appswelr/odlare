@@ -153,6 +153,9 @@
     ".v-prem .msg{min-height:18px;margin-top:8px;font-size:13.5px;font-weight:600}.v-prem .msg.ok{color:#12804A}.v-prem .msg.mal{color:#D92D20}" +
     ".v-prem .datos{background:#fff;border:1px solid var(--line);border-radius:16px;margin-top:18px;overflow:hidden}.v-prem .datos div{display:flex;justify-content:space-between;padding:11px 16px;border-top:1px solid #EEF0F6;font-size:14px}.v-prem .datos div:first-child{border-top:0}.v-prem .datos span{color:var(--muted)}" +
     ".v-prem .nota{font-size:12.5px;color:var(--muted);margin-top:12px;text-align:center;line-height:1.5}" +
+    ".v-prem .cor{display:flex;align-items:center;gap:10px;margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:9px 10px 9px 14px}.v-prem .cor>div{flex:1;min-width:0}.v-prem .cor small{display:block;font-size:11.5px;color:var(--muted)}.v-prem .cor b{font-size:14.5px;color:var(--ink);word-break:break-all}" +
+    ".v-prem .copiar{border:1px solid #CBD0E0;background:#fff;border-radius:8px;padding:6px 11px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;color:var(--ink)}" +
+    "html[data-tema=oscuro] .v-prem .cor{background:#131D38;border-color:#26365F;color:#E7EAF5}html[data-tema=oscuro] .v-prem .copiar{background:transparent;border-color:#3A4B7A;color:#E7EAF5}" +
     "@media (max-width:760px){.v-prem{padding:18px 16px 90px}.v-prem .planes{grid-template-columns:1fr}}" +
     /* administración */
     ".v-lic{--ink:#151A2D;--muted:#6B7194;--line:#E6E8F1;height:100%;overflow:auto;padding:52px 30px 40px}" +
@@ -227,7 +230,9 @@
       }
       if (e !== "admin" && e !== "demo") {
         var asunto = encodeURIComponent("Quiero PuntoBalance Premium"), cuerpo = encodeURIComponent("Hola, quiero PuntoBalance Premium.\nMi cuenta de Google: " + correo() + "\nPlan: (Mensual / Anual / Fundador)\n");
-        h += '<a class="bt b1" href="mailto:' + esc(CFG.contacto || "info@odlare.uk") + "?subject=" + asunto + "&body=" + cuerpo + '" target="_blank" rel="noopener">✉️ ' + (e === "activa" ? "Renovar · escribir a Odlare" : "Quiero Premium · escribir a Odlare") + "</a>";
+        h += '<a class="bt b1" href="https://odlare.uk/ayuda.html#escribenos" target="_blank" rel="noopener">✉️ ' + (e === "activa" ? "Renovar · escribir a Odlare" : "Quiero Premium · escribir a Odlare") + "</a>" +
+          '<div class="nota" style="margin-top:8px">Se abre el formulario de odlare.uk. Escribe tu cuenta de Google y el plan que quieres.</div>' +
+          '<div class="cor"><div><small>O escribe desde tu correo a</small><b>' + esc(CFG.contacto || "info@odlare.uk") + '</b></div><button type="button" class="copiar" id="pr-cp">Copiar</button></div>';
         if (CFG.whatsapp) h += '<a class="bt b3" href="https://wa.me/' + esc(String(CFG.whatsapp).replace(/\D/g, "")) + "?text=" + cuerpo + '" target="_blank" rel="noopener">💬 Escribir por WhatsApp</a>';
         h += '<div class="cod"><h3>🎁 Tengo un código</h3><div class="hint" style="font-size:13px;color:var(--muted)">Pega el código que te llegó por correo (empieza por «PB1.»).</div>' +
           '<textarea id="pr-cod" placeholder="PB1.…" spellcheck="false"></textarea><button type="button" class="bt b2" id="pr-act">Activar</button><div class="msg" id="pr-msg"></div></div>';
@@ -241,6 +246,13 @@
         activar(box.querySelector("#pr-cod").value).then(function () { pintar(); }, function (er) { a.disabled = false; m.className = "msg mal"; m.textContent = er.message; });
       };
       var ad = box.querySelector("#pr-adm"); if (ad) ad.onclick = function () { window.SHELL.ir("licencias"); };
+      var cp = box.querySelector("#pr-cp");
+      if (cp) cp.onclick = function () {
+        var mail = CFG.contacto || "info@odlare.uk";
+        function ok() { cp.textContent = "✓ Copiado"; setTimeout(function () { cp.textContent = "Copiar"; }, 1800); }
+        function viejo() { try { var t = document.createElement("textarea"); t.value = mail; t.style.position = "absolute"; t.style.left = "-9999px"; document.body.appendChild(t); t.select(); document.execCommand("copy"); document.body.removeChild(t); ok(); } catch (er) { cp.textContent = mail; } }
+        try { navigator.clipboard.writeText(mail).then(ok, viejo); } catch (er) { viejo(); }
+      };
     }
     pintar();
     var f = function () { pintar(); };
