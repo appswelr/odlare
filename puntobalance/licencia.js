@@ -175,6 +175,8 @@
     ".v-lic .pub textarea{width:100%;min-height:70px;font:11.5px Consolas,monospace;border:1px solid #E6D3A4;border-radius:10px;padding:8px;margin-top:8px;background:#fff}" +
     ".v-lic table{width:100%;border-collapse:collapse;font-size:13px}.v-lic th{text-align:left;font-size:11.5px;color:#fff;background:#1B2B5B;padding:8px}.v-lic td{padding:8px;border-bottom:1px solid #EEF0F6;white-space:nowrap}" +
     ".v-lic .tw{overflow:auto;border:1px solid var(--line);border-radius:12px;margin-top:10px}" +
+    ".v-lic .env{color:#166534;font-weight:700;font-size:12px}.v-lic .sinenv{color:#8A5300;font-weight:700;font-size:12px}.v-lic td .copiar+.copiar{margin-left:6px}" +
+    "html[data-tema=oscuro] .v-lic .env{color:#7BE0A4}html[data-tema=oscuro] .v-lic .sinenv{color:#F6C76B}" +
     ".v-lic .p{font-size:11px;font-weight:800;border-radius:99px;padding:2px 8px}.v-lic .p.ok{background:#DCFCE7;color:#166534}.v-lic .p.mal{background:#FDE2E1;color:#9B1C1C}.v-lic .p.pr{background:#FEF3C7;color:#8A5300}" +
     ".v-lic .copiar{border:1px solid #CBD0E0;background:#fff;border-radius:8px;padding:4px 9px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}" +
     "@media (max-width:1000px){.v-lic .grid2{grid-template-columns:1fr}}@media (max-width:760px){.v-lic{padding:18px 16px 90px}}" +
@@ -399,16 +401,27 @@
       var vig = l.filter(function (x) { return x.hasta >= hoy; }).length;
       $("lc-res").textContent = l.length ? l.length + (l.length === 1 ? " licencia" : " licencias") + " · " + vig + " vigentes" : "Todavía no has creado ninguna.";
       if (!l.length) { $("lc-lista").innerHTML = ""; return; }
-      $("lc-lista").innerHTML = '<div class="tw"><table><thead><tr><th>Nº</th><th>Cliente</th><th>Gmail</th><th>Plan</th><th>Hasta</th><th>Estado</th><th>Importe</th><th></th></tr></thead><tbody>' +
+      $("lc-lista").innerHTML = '<div class="tw"><table><thead><tr><th>Nº</th><th>Cliente</th><th>Gmail</th><th>Plan</th><th>Hasta</th><th>Estado</th><th>Importe</th><th>Correo</th><th></th></tr></thead><tbody>' +
         l.slice().reverse().map(function (x, i) {
           var d = x.hasta >= "9999" ? 99999 : diasEntre(hoy, x.hasta), est = d < 0 ? '<span class="p mal">Vencida</span>' : d <= 15 ? '<span class="p pr">Renovar en ' + d + " d</span>" : '<span class="p ok">Vigente</span>';
           return "<tr><td><b>" + esc(x.num) + "</b></td><td>" + esc(x.nombre) + "</td><td>" + esc(x.gmail) + "</td><td>" + esc((PLANES[x.plan] || {}).nombre || x.plan) + "</td><td>" + (x.hasta >= "9999" ? "para siempre" : esc(x.hasta.split("-").reverse().join("/"))) +
-            "</td><td>" + est + "</td><td>" + esc(x.importe || "") + '</td><td><button type="button" class="copiar" data-c="' + (l.length - 1 - i) + '">Copiar código</button></td></tr>';
+            "</td><td>" + est + "</td><td>" + esc(x.importe || "") + "</td><td>" + (x.enviado ? '<span class="env">✓ Enviada ' + esc(String(x.enviado).split("-").reverse().join("/")) + "</span>" : '<span class="sinenv">Sin enviar</span>') +
+            '</td><td><button type="button" class="copiar" data-c="' + (l.length - 1 - i) + '">Copiar código</button><button type="button" class="copiar" data-e="' + (l.length - 1 - i) + '">✉️ ' + (x.enviado ? "Volver a enviar" : "Enviar por correo") + "</button></td></tr>";
         }).join("") + "</tbody></table></div>";
     }
     $("lc-lista").addEventListener("click", function (e) {
       var b = e.target.closest("button[data-c]"); if (!b) return;
       var x = LLAVE.emitidas[Number(b.dataset.c)]; try { navigator.clipboard.writeText(x.codigo); } catch (er) { } b.textContent = "✓ Copiado";
+    });
+    $("lc-lista").addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-e]"); if (!b) return;
+      var x = LLAVE.emitidas[Number(b.dataset.e)], tx = b.textContent; if (!x) return;
+      b.disabled = true; b.textContent = "Enviando…"; msg("Enviando " + esc(x.num) + " a " + esc(x.gmail) + "…", "w");
+      enviarCorreo(x).then(function (r) {
+        x.enviado = hoyIso(); x.desde = r.desde || "";
+        return guardarLlave(LLAVE);
+      }).then(function () { pintarLista(); msg("✓ Licencia <b>" + esc(x.num) + "</b> enviada a <b>" + esc(x.gmail) + "</b>.", "ok"); },
+        function (er) { b.disabled = false; b.textContent = tx; msg(esc(er.message), "mal"); });
     });
     function crear(enviar) {
       var nom = $("lc-nom").value.trim(), mail = $("lc-mail").value.trim().toLowerCase(), imp = $("lc-imp").value.trim();
@@ -417,6 +430,8 @@
       var hoy = hoyIso(), anio = hoy.slice(0, 4);
       // si ya tiene una licencia vigente, la nueva empieza cuando acabe esa (renovación)
       var desde = (LLAVE.emitidas || []).filter(function (x) { return x.gmail === mail && x.hasta >= hoy && x.hasta < "9999"; }).reduce(function (m, x) { return x.hasta > m ? x.hasta : m; }, hoy);
+      var ya = (LLAVE.emitidas || []).filter(function (x) { return x.gmail === mail && x.hasta >= hoy; }).reduce(function (m, x) { return !m || x.hasta > m.hasta ? x : m; }, null);
+      if (ya && !window.confirm(mail + " ya tiene la licencia " + ya.num + " vigente hasta " + (ya.hasta >= "9999" ? "siempre" : ya.hasta.split("-").reverse().join("/")) + ".\nLa nueva empezaría cuando acabe esa.\n\n¿Crear otra igualmente?")) return Promise.reject(new Error("No se creó la licencia: la cancelaste."));
       var hasta = PLAN === "regalo" ? "9999-12-31" : sumarMeses(desde, PLANES[PLAN].meses);
       var n = (LLAVE.emitidas || []).filter(function (x) { return String(x.num).indexOf("PB-" + anio + "-") === 0; }).length + 1;
       var num = "PB-" + anio + "-" + String(n).padStart(4, "0");

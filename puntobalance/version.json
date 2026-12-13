@@ -1,7 +1,16 @@
 {
- "ver": "5.0.0-alpha36",
- "fecha": "5 dic 2026",
+ "ver": "5.0.0-alpha37",
+ "fecha": "13 dic 2026",
  "novedades": [
+  {
+   "ver": "5.0.0-alpha37",
+   "fecha": "13 dic 2026",
+   "cambios": [
+    "Licencias: cada licencia creada tiene su botón «Enviar por correo» (o «Volver a enviar»), para mandar el correo de Odlare sin crear otra licencia",
+    "Licencias: una columna «Correo» dice si ya se envió y cuándo",
+    "Licencias: si el cliente ya tiene una licencia vigente, la app avisa antes de crear otra"
+   ]
+  },
   {
    "ver": "5.0.0-alpha36",
    "fecha": "5 dic 2026",

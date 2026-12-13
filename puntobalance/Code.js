@@ -39,8 +39,8 @@ window.PB_CODE = (function (SpreadsheetApp, Utilities, Session, LockService, Mai
  * Formato MAYOR.MENOR.PARCHE (igual que Mis Finanzas): sube el último número en arreglos pequeños,
  * el del medio al añadir algo nuevo, y el primero en cambios grandes. Cambia también VERSION_FECHA.
  */
-const VERSION = '5.0.0-alpha36';
-const VERSION_FECHA = '5 dic 2026';
+const VERSION = '5.0.0-alpha37';
+const VERSION_FECHA = '13 dic 2026';
 
 // ───────────────────────── Menú ─────────────────────────
 function onOpen() {
